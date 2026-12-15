@@ -33,6 +33,11 @@ def main() -> int:
     if not (1 <= len(ENTRY) <= 1000) or not ENTRY.strip():
         print(f"entry length {len(ENTRY)} outside 1-1000 gate", file=sys.stderr)
         return 1
+    # Guard against a truncated edit: the formula line and the worked
+    # example's result must both survive intact before anything is written.
+    if "\n=LET(c,UNIQUE(FILTER(" not in ENTRY or "Rent | 1000" not in ENTRY:
+        print("entry text is missing its formula or example result", file=sys.stderr)
+        return 1
     out = os.environ.get("ENTRY_OUT")
     if not out:
         out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
